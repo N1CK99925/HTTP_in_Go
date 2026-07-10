@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"os"
+	"net"
 )
 
 func getLinesChannel(file io.ReadCloser) <-chan string {
@@ -51,16 +51,19 @@ func getLinesChannel(file io.ReadCloser) <-chan string {
 	return out
 }
 func main() {
-
-	file, err := os.Open("messages.txt")
+	listener, err := net.Listen("tcp", ":6769")
 	if err != nil {
-		log.Fatal("Cound not open file")
+		log.Fatal("err listening to conn")
 	}
 
-	lines := getLinesChannel(file)
-	for line := range lines {
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			log.Fatal("err accepting the message")
+		}
 
-		fmt.Printf("read: %s\n", line)
+		for line := range getLinesChannel(conn) {
+			fmt.Printf("read: %s\n", line)
+		}
 	}
-
 }
